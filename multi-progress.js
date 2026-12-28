@@ -80,19 +80,26 @@ module.exports = class MultiProgress {
     this.cursor = index;
   }
 
-  tick(index, value, options) {
+  draw(index, method, value, options) {
     const bar = this.bars[index];
-    if (bar) {
-      this.move(index);
-      bar.otick(value, options);
+    if (!bar) return;
+
+    this.move(index);
+    try {
+      bar[method](value, options);
+    } finally {
+      if (this.cursor !== this.bars.length) {
+        this.move(this.bars.length);
+        this.stream.cursorTo(0);
+      }
     }
   }
 
+  tick(index, value, options) {
+    this.draw(index, 'otick', value, options);
+  }
+
   update(index, value, options) {
-    const bar = this.bars[index];
-    if (bar) {
-      this.move(index);
-      bar.oupdate(value, options);
-    }
+    this.draw(index, 'oupdate', value, options);
   }
 }
